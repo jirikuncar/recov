@@ -43,6 +43,7 @@ from coverage.numbits import (
     nums_to_numbits,
 )
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 
@@ -389,7 +390,7 @@ def format_and_display_results(
 
     for result in test_results:
         row_data = [
-            result["test"],
+            escape(result["test"]),
             str(result["total_covered_items"]),
             f"{result['lines_overlap']:.1f}%" if result["source_lines"] else "N/A",
         ]
@@ -413,7 +414,7 @@ def format_and_display_results(
         )
         for result in test_results:
             if result["is_redundant"]:
-                console.print(f"  • {result['test']}")
+                console.print(f"  • {escape(result['test'])}")
     else:
         console.print("\n[green]✓ No redundant tests found![/green]")
         console.print(
@@ -442,7 +443,7 @@ def format_and_display_results(
         console.print("\n[bold cyan]=== Detailed Coverage per Test ===[/bold cyan]")
         for result in test_results:
             test_context = result["test"]
-            console.print(f"\n[bold]{test_context}[/bold]")
+            console.print(f"\n[bold]{escape(test_context)}[/bold]")
             console.print(f"  Status: {'REDUNDANT' if result['is_redundant'] else 'UNIQUE'}")
             console.print(f"  Lines overlap: {result['lines_overlap']:.1f}%")
             if with_branches:
@@ -474,7 +475,7 @@ def format_and_display_results(
                             ranges.append(str(start))
                         else:
                             ranges.append(f"{start}-{prev}")
-                    console.print(f"    {file}: {', '.join(ranges)}")
+                    console.print(f"    {escape(file)}: {', '.join(ranges)}")
 
             if with_branches and result["source_arcs"]:
                 console.print("  [blue]Source files (branches):[/blue]")
@@ -487,7 +488,7 @@ def format_and_display_results(
                 for file, arcs in arcs_by_file.items():
                     arcs.sort()
                     arc_strs = [f"{fr}→{to}" for fr, to in arcs]
-                    console.print(f"    {file}: {', '.join(arc_strs)}")
+                    console.print(f"    {escape(file)}: {', '.join(arc_strs)}")
 
             # Show test/other file coverage
             test_lines: set[tuple[str, int]] = set()
@@ -532,7 +533,7 @@ def format_and_display_results(
                         ranges.append(str(start))
                     else:
                         ranges.append(f"{start}-{prev}")
-                    console.print(f"    {file}: {', '.join(ranges)}")
+                    console.print(f"    {escape(file)}: {', '.join(ranges)}")
 
             if with_branches and test_arcs:
                 console.print("  [blue]Test/other files (branches):[/blue]")
@@ -545,7 +546,7 @@ def format_and_display_results(
                 for file, arcs in arcs_by_file.items():
                     arcs.sort()
                     arc_strs = [f"{fr}→{to}" for fr, to in arcs]
-                    console.print(f"    {file}: {', '.join(arc_strs)}")
+                    console.print(f"    {escape(file)}: {', '.join(arc_strs)}")
 
 
 def analyze_coverage_for_redundancy(verbose: bool = False, with_branches: bool = False) -> None:
